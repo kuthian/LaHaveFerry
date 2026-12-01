@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.eslintcache
+
+# Local settings and secrets
+.env
+.env.*
+*.pem
+*_actions
+*_actions.pub
+*_known_hosts
+
+# Live data and keys the app creates at runtime
+data/*
+!data/.gitkeep
+
+# Notes for AI coding tools, kept locally
+CLAUDE.md

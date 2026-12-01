@@ -1,0 +1,12 @@
+# Install as /etc/caddy/Caddyfile. Caddy gets and renews the HTTPS certificates.
+www.lahaveferry.ca {
+	redir https://lahaveferry.ca{uri} permanent
+}
+
+lahaveferry.ca {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8008
+}
+
+# Any other sites on the same server keep their own files here.
+import /etc/caddy/sites/*.caddy

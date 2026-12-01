@@ -1,0 +1,1 @@
+"""LaHave Ferry application package."""

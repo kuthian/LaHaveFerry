@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 150 320 210">
+  <!-- Android's status bar uses only this icon's shape, so it has no background. -->
+  <g fill="#ffffff">
+    <polygon points="222,166 282,166 306,196 198,196"/>
+    <rect x="184" y="192" width="144" height="30" rx="10"/>
+    <polygon points="132,232 380,232 354,274 158,274"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round">
+    <path d="M110 310 q19 -14 38 0 t38 0 t38 0 t38 0 t38 0 t38 0 t38 0 t38 0"/>
+    <path d="M148 344 q19 -14 38 0 t38 0 t38 0 t38 0 t38 0 t38 0"/>
+  </g>
+</svg>

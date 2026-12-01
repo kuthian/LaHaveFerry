@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LaHave Ferry: status, schedule, and next departure</title>
+    <meta
+      name="description"
+      content="Is the LaHave Ferry running? The current status of the ferry and the next departures from LaHave and Riverport."
+    />
+
+    <!-- Link previews (Facebook, iMessage, Slack, and others) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LaHave Ferry" />
+    <meta property="og:title" content="LaHave Ferry: status, schedule, and next departure" />
+    <meta
+      property="og:description"
+      content="The current status of the ferry and the next departures from LaHave and Riverport."
+    />
+    <meta property="og:url" content="https://lahaveferry.ca/" />
+    <meta property="og:image" content="https://lahaveferry.ca/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LaHave Ferry: a cable ferry carrying a car across the river" />
+    <meta property="og:locale" content="en_CA" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://lahaveferry.ca/" />
+    <!-- Google's preferred thumbnail for search results. Link previews use og:image above. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "LaHave Ferry: status, schedule, and next departure",
+        "url": "https://lahaveferry.ca/",
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://lahaveferry.ca/google-thumb.png",
+          "width": 1200,
+          "height": 1200
+        }
+      }
+    </script>
+
+    <!-- Icons and Add to Home Screen -->
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0369a1" />
+    <meta name="apple-mobile-web-app-title" content="LaHave Ferry" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <!-- Shown until the app loads, and read by search engines that do not run JavaScript. -->
+    <div id="root">
+      <main class="mx-auto flex max-w-xl flex-col gap-4 px-4 py-6 text-slate-900">
+        <header class="flex items-center gap-3">
+          <img src="/icon.svg" alt="" width="44" height="44" class="size-11 shrink-0 rounded-xl" />
+          <div>
+            <h1 class="text-2xl font-bold">LaHave Ferry</h1>
+            <p class="text-sm text-slate-600">LaHave ↔ Riverport (East LaHave) across the LaHave River</p>
+          </div>
+        </header>
+        <p>Loading the ferry's current status from 511 Nova Scotia…</p>
+        <section>
+          <h2 class="font-semibold">LaHave ferry schedule</h2>
+          <p class="text-sm">
+            The LaHave cable ferry crosses the LaHave River in Lunenburg County, Nova Scotia, between LaHave and East
+            LaHave on the Riverport side. It leaves LaHave on the hour and half hour and leaves Riverport at quarter
+            past and quarter to, from 5:30 a.m. to 11:00 p.m. From 11:00 p.m. to 5:30 a.m. it runs on call: phone
+            <a href="tel:902-527-7632">902-527-7632</a>. It is free for vehicles, passengers, and bicycles.
+          </p>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+# Production service. Install as /etc/systemd/system/lahaveferry.service.
+[Unit]
+Description=LaHave Ferry
+After=network.target
+
+[Service]
+User=deploy
+WorkingDirectory=/home/deploy/lahaveferry
+# One worker only: the 511 check runs inside the process, and a lock in the process
+# keeps writes to data/ from overlapping.
+ExecStart=/home/deploy/lahaveferry/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8008 --proxy-headers
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

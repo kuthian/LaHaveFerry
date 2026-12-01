@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0369a1"/>
+  <!-- Moved up so the car, ferry, and waves sit in the middle together. -->
+  <g transform="translate(0 -40)">
+    <polygon points="222,206 282,206 306,236 198,236" fill="#fbbf24"/>
+    <rect x="184" y="232" width="144" height="30" rx="10" fill="#fbbf24"/>
+    <circle cx="216" cy="264" r="12" fill="#0c4a6e"/>
+    <circle cx="296" cy="264" r="12" fill="#0c4a6e"/>
+    <polygon points="132,268 380,268 354,314 158,314" fill="#ffffff"/>
+    <path d="M104 346 q19 -14 38 0 t38 0 t38 0 t38 0 t38 0 t38 0 t38 0 t38 0" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M142 382 q19 -14 38 0 t38 0 t38 0 t38 0 t38 0 t38 0" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>
