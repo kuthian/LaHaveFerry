@@ -1,11 +1,11 @@
 # LaHave Ferry
 
-**Is the LaHave ferry running? Live status, push alerts when it stops and when it's back, and the next departures, on one fast page.**
+Is the LaHave ferry running? Live status, push alerts when it stops and when it's back, and the next departures.
 
 [![CI](https://github.com/kuthian/LaHaveFerry/actions/workflows/ci.yml/badge.svg)](https://github.com/kuthian/LaHaveFerry/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Live at [lahaveferry.ca](https://lahaveferry.ca)**
+Live at [lahaveferry.ca](https://lahaveferry.ca).
 
 <p>
   <img src="docs/status.jpg" alt="The page with the ferry in service, the alerts card, and the next departures" width="260">
@@ -13,16 +13,16 @@
   <img src="docs/schedule.jpg" alt="The schedule, map and directions links, and the footer" width="260">
 </p>
 
-The LaHave ferry is a small cable ferry across the LaHave River in Lunenburg County, Nova Scotia. It runs every half hour, but it stops now and then for weather, repairs, or its yearly refit, and the detour is a 36 km drive. The province publishes each ferry's status on 511 Nova Scotia, alongside road and traffic information. This site turns that into one page that loads quickly on a phone, and sends an alert when the status changes.
+The LaHave ferry is a cable ferry across the LaHave River in Lunenburg County, Nova Scotia. It runs every half hour and stops now and then for weather, repairs, or its yearly refit. Without it, the drive around the river is 36 km. The province publishes each ferry's status on 511 Nova Scotia, along with road and traffic information. This site shows the LaHave ferry's status next to its schedule and sends an alert when the status changes.
 
 ## Features
 
 - **Official status** from 511 Nova Scotia, checked every five minutes, with any reason 511 gives for a suspension. If 511 can't be reached for half an hour, the page says the status is unavailable instead of showing an old one.
-- **Push alerts** when the ferry goes out of service or comes back, with no account and no app store. They work in Chrome, Edge, and Firefox, and on iPhone once the site is added to the Home Screen. The page explains what to do on an iPhone, or in a browser inside an app like Facebook.
+- **Push alerts** when the ferry goes out of service or comes back. No account is needed. They work in Chrome, Edge, and Firefox, and on iPhone once the site is added to the Home Screen. The page explains what to do on an iPhone, or in a browser inside an app like Facebook.
 - **Next departures** from each side, with countdowns that are hidden while the ferry is not running.
 - **Schedule** and **map and directions links** for both landings.
 - **Admin page** for posting a notice that outranks 511 (for example, a refit 511 hasn't listed yet), which also alerts subscribers, and for checking that the 511 check is working.
-- **Installable** as a home screen app, with link previews, a sitemap, and text for search engines that don't run JavaScript.
+- **Home screen app:** the site can be added to a phone's home screen and opens without the browser bar.
 
 <p><img src="docs/admin.jpg" alt="The admin page: the notice editor and the 511 check panel" width="640"></p>
 
@@ -35,7 +35,7 @@ The LaHave ferry is a small cable ferry across the LaHave River in Lunenburg Cou
           (Google, Apple, Mozilla)
 ```
 
-- A background task in the FastAPI app reads the LaHave entry on 511 Nova Scotia every five minutes, using the small map popup that 511's robots.txt allows. A restart waits for the next due check, so deploys don't add requests.
+- A background task in the FastAPI app reads the LaHave entry on 511 Nova Scotia every five minutes, using the small map popup that 511's robots.txt allows. After a restart, it waits for the next scheduled check instead of checking again.
 - When the status changes between two successful reads, the app sends a [Web Push](https://developer.mozilla.org/docs/Web/API/Push_API) notification to every subscribed browser, signed with a VAPID key the app makes on first run. It only sends to the known push services, so a fake subscription can't point the server at a private address.
 - State lives in a few JSON files in `data/`: the last status, the notice, push subscriptions, and keys. Writes go through a lock and an atomic rename. There is no database and no user accounts; for alerts, the app keeps only each browser's push address and keys.
 - The admin password is stored as a scrypt hash. Sessions are signed cookies (HttpOnly, SameSite=Strict) that a new password invalidates, and login attempts are rate limited.
@@ -98,7 +98,7 @@ The Python tests use a temporary data folder, a recorded push sender, and a copy
 
 ## Deployment
 
-lahaveferry.ca runs on a small Ubuntu server: uvicorn on `127.0.0.1` as a systemd service, behind [Caddy](https://caddyserver.com/) for HTTPS. On every push to `main` that passes CI, GitHub Actions connects over SSH with a key the server pins to `deploy/deploy.sh`, which pulls `main`, installs dependencies, builds the frontend, restarts the service, and checks that it answers. [`deploy/`](deploy/) has the systemd unit, Caddy site, sudoers rule, and that script as an example.
+Pushes to `main` that pass CI are deployed by GitHub Actions over SSH. [`deploy/`](deploy/) has the systemd unit, Caddy config, and deploy script the server uses, as an example.
 
 ## Credits
 
