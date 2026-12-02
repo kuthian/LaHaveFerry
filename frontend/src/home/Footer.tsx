@@ -1,4 +1,4 @@
-import { SUPPORT_URL } from "../config.ts"
+import { AUTHOR_URL, SUPPORT_URL } from "../config.ts"
 
 export default function Footer({ sourceUrl }: { sourceUrl: string | undefined }) {
   return (
@@ -12,6 +12,10 @@ export default function Footer({ sourceUrl }: { sourceUrl: string | undefined })
       <span className="mt-2 block">
         <a className="whitespace-nowrap underline" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
           Support LaHaveFerry.ca
+        </a>
+        <span aria-hidden="true"> · </span>
+        <a className="whitespace-nowrap underline" href={AUTHOR_URL} target="_blank" rel="noopener noreferrer">
+          About the author
         </a>
       </span>
     </footer>
