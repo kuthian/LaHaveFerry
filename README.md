@@ -24,13 +24,6 @@ The LaHave ferry is a cable ferry across the LaHave River in Lunenburg County, N
 
 ## How it works
 
-```
-511 Nova Scotia ──(every 5 min)──▶ FastAPI app ──▶ data/*.json
-                                       │  ▲
-                 push service ◀────────┘  └──── React page: GET /api/status every minute
-          (Google, Apple, Mozilla)
-```
-
 - A background task in the FastAPI app reads the LaHave entry on 511 Nova Scotia every five minutes, using the small map popup that 511's robots.txt allows. After a restart, it waits for the next scheduled check instead of checking again.
 - When the status changes between two successful reads, the app sends a [Web Push](https://developer.mozilla.org/docs/Web/API/Push_API) notification to every subscribed browser, signed with a VAPID key the app makes on first run. It only sends to the known push services, so a fake subscription can't point the server at a private address.
 - State lives in a few JSON files in `data/`: the last status, the notice, push subscriptions, and keys. Writes go through a lock and an atomic rename. There is no database and no user accounts; for alerts, the app keeps only each browser's push address and keys.
