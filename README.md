@@ -24,11 +24,9 @@ The LaHave ferry is a cable ferry across the LaHave River in Lunenburg County, N
 
 ## How it works
 
-- A background task in the FastAPI app reads the LaHave entry on 511 Nova Scotia every five minutes, using the small map popup that 511's robots.txt allows. After a restart, it waits for the next scheduled check instead of checking again.
-- When the status changes between two successful reads, the app sends a [Web Push](https://developer.mozilla.org/docs/Web/API/Push_API) notification to every subscribed browser, signed with a VAPID key the app makes on first run. It only sends to the known push services, so a fake subscription can't point the server at a private address.
-- State lives in a few JSON files in `data/`: the last status, the notice, push subscriptions, and keys. Writes go through a lock and an atomic rename. There is no database and no user accounts; for alerts, the app keeps only each browser's push address and keys.
-- The admin password is stored as a scrypt hash. Sessions are signed cookies (HttpOnly, SameSite=Strict) that a new password invalidates, and login attempts are rate limited.
-- The React app is built with Vite and Tailwind CSS and served by FastAPI. Its pure logic (time formatting, departure filtering, alert state) lives in `frontend/src/lib/` and is unit tested without a browser.
+The backend is a small FastAPI app and the page is built with React. Every five minutes, the backend checks the LaHave ferry's entry on 511 Nova Scotia and saves what it finds. When the status changes, it sends a push notification to everyone who turned on alerts. The page asks the backend for the latest status every minute and works out the next departures from the timetable.
+
+There's no database and no user accounts. The app keeps its state in a few JSON files: the last status, any notice, and the browsers that asked for alerts.
 
 ## Project layout
 
@@ -84,10 +82,6 @@ npm test                        # Vitest
 ```
 
 The Python tests use a temporary data folder, a recorded push sender, and a copy of a real 511 popup, so they never touch the network. CI runs the linters and both test suites on every push and pull request.
-
-## Deployment
-
-Pushes to `main` that pass CI are deployed by GitHub Actions over SSH. [`deploy/`](deploy/) has the systemd unit, Caddy config, and deploy script the server uses, as an example.
 
 ## Credits
 
