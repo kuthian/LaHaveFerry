@@ -7,11 +7,7 @@ Is the LaHave ferry running? Live status, push alerts when it stops and when it'
 
 Live at [lahaveferry.ca](https://lahaveferry.ca).
 
-<p>
-  <img src="docs/status.jpg" alt="The page with the ferry in service, the alerts card, and the next departures" width="260">
-  <img src="docs/out-of-service.jpg" alt="The page when 511 Nova Scotia lists the ferry as out of service, with the reason" width="260">
-  <img src="docs/schedule.jpg" alt="The schedule, map and directions links, and the footer" width="260">
-</p>
+![Three phone screenshots: the ferry in service with the alerts card and next departures; the ferry out of service, with the reason 511 gives; and the schedule with map and directions links](docs/screenshots.jpg)
 
 The LaHave ferry is a cable ferry across the LaHave River in Lunenburg County, Nova Scotia. It runs every half hour and stops now and then for weather, repairs, or its yearly refit. Without it, the drive around the river is 36 km. The province publishes each ferry's status on 511 Nova Scotia, along with road and traffic information. This site shows the LaHave ferry's status next to its schedule and sends an alert when the status changes.
 
