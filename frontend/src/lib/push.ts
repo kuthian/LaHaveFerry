@@ -1,6 +1,17 @@
 // Pure helpers for the alerts card. The browser calls stay in home/Alerts.tsx.
 
-export type AlertsState = "checking" | "hidden" | "add-to-home-screen" | "open-in-browser" | "blocked" | "off" | "on"
+export type AlertsState =
+  | "checking"
+  | "hidden"
+  | "add-to-home-screen"
+  | "open-in-safari"
+  | "open-in-browser"
+  | "blocked"
+  | "off"
+  | "on"
+
+/** Which browser an iPhone or iPad visitor is using. Each one puts its Share button somewhere else. */
+export type IosBrowser = "safari" | "chrome" | "other" | "in-app"
 
 export type Platform = {
   supportsPush: boolean
@@ -8,6 +19,21 @@ export type Platform = {
   android: boolean
   standalone: boolean
   permission: NotificationPermission | null
+  iosBrowser: IosBrowser | null
+}
+
+// Browsers built into other apps. They cannot add a page to the Home Screen.
+const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|LinkedInApp|Snapchat|TikTok|musical_ly|Line\/|GSA\/|Pinterest/
+
+/** Tells iPhone browsers apart by their user agent. Since iOS 16.4, Chrome, Edge, and Firefox
+ * can add a page to the Home Screen too; browsers inside other apps cannot. */
+export function iosBrowser(userAgent: string): IosBrowser {
+  if (IN_APP.test(userAgent)) return "in-app"
+  if (/CriOS\//.test(userAgent)) return "chrome"
+  if (/FxiOS\/|EdgiOS\/|OPiOS\/|DuckDuckGo\//.test(userAgent)) return "other"
+  // Real Safari says "Version/… Safari/…"; an app's web view usually leaves those out.
+  if (/Version\/[\d.]+.*Safari\//.test(userAgent)) return "safari"
+  return "in-app"
 }
 
 /** What the card can show before asking the browser about an existing subscription.
@@ -17,7 +43,9 @@ export function initialAlertsState(platform: Platform): AlertsState {
     // iPhones only allow web notifications once the site is on the Home Screen. On
     // Android, regular browsers support them, but the browsers built into apps like
     // Facebook and Instagram do not.
-    if (platform.ios && !platform.standalone) return "add-to-home-screen"
+    if (platform.ios && !platform.standalone) {
+      return platform.iosBrowser === "in-app" ? "open-in-safari" : "add-to-home-screen"
+    }
     if (platform.android) return "open-in-browser"
     return "hidden"
   }

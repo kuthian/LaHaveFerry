@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react"
 
-import { type AlertsState, initialAlertsState, keyBytes, withTimeout } from "../lib/push.ts"
+import { type AlertsState, initialAlertsState, iosBrowser, keyBytes, withTimeout } from "../lib/push.ts"
+import InstallSteps from "./InstallSteps.tsx"
 
 // Long enough for a slow phone, short enough that nobody stares at a disabled button.
 const BROWSER_TIMEOUT_MS = 15_000
 
 function detectPlatform() {
   const supportsPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window
+  const ios =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   return {
     supportsPush,
-    ios:
-      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+    ios,
+    iosBrowser: ios ? iosBrowser(navigator.userAgent) : null,
     android: /Android/.test(navigator.userAgent),
     standalone:
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -33,35 +35,14 @@ async function post(path: string, body: unknown) {
   if (!response.ok) throw new Error(`Status ${response.status}`)
 }
 
-// Safari's Share button: a box with an arrow pointing up out of it. Decorative; the word "Share" is beside it.
-function ShareIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="1.1em"
-      height="1.1em"
-      className="inline-block align-[-0.2em] text-sky-700"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3v12" />
-      <path d="M8 7l4-4 4 4" />
-      <path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16" />
-    </svg>
-  )
-}
-
 export default function Alerts() {
+  const [platform] = useState(detectPlatform)
   const [state, setState] = useState<AlertsState>("checking")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
   useEffect(() => {
-    const initial = initialAlertsState(detectPlatform())
+    const initial = initialAlertsState(platform)
     if (initial !== "checking") {
       setState(initial)
       return
@@ -70,7 +51,7 @@ export default function Alerts() {
       .then((registration) => registration.pushManager.getSubscription())
       .then((subscription) => setState(subscription ? "on" : "off"))
       .catch(() => setState("off"))
-  }, [])
+  }, [platform])
 
   async function turnOn() {
     setBusy(true)
@@ -119,11 +100,13 @@ export default function Alerts() {
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="font-semibold">Get alerts</h2>
-      {state === "add-to-home-screen" && (
+      {state === "add-to-home-screen" && <InstallSteps browser={platform.iosBrowser ?? "safari"} />}
+      {state === "open-in-safari" && (
         <p className="mt-1 text-sm text-slate-600">
-          To get a notification when the ferry stops or starts again, open lahaveferry.ca in Safari, tap{" "}
-          <span className="font-medium">Share</span> <ShareIcon />, then{" "}
-          <span className="font-medium">Add to Home Screen</span>. Open it from your Home Screen and turn on alerts.
+          To get a notification when the ferry stops or starts again, open this page in Safari first. It's open inside
+          another app, which can't add it to your Home Screen. Tap <span className="font-medium">⋯</span> or the menu
+          and choose <span className="font-medium">Open in Safari</span> (or{" "}
+          <span className="font-medium">Open in browser</span>), then follow the steps there.
         </p>
       )}
       {state === "open-in-browser" && (
