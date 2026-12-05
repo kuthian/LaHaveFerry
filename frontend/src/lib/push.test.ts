@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { initialAlertsState, keyBytes, type Platform, withTimeout } from "./push.ts"
+import { initialAlertsState, iosBrowser, keyBytes, type Platform, withTimeout } from "./push.ts"
 
-const desktop: Platform = { supportsPush: true, ios: false, android: false, standalone: false, permission: "default" }
+const desktop: Platform = {
+  supportsPush: true,
+  ios: false,
+  android: false,
+  standalone: false,
+  permission: "default",
+  iosBrowser: null,
+}
 
 describe("initialAlertsState", () => {
   it("looks up the subscription where push works", () => {
@@ -14,7 +21,18 @@ describe("initialAlertsState", () => {
   })
 
   it("asks iPhone users to add the site to the Home Screen first", () => {
-    expect(initialAlertsState({ ...desktop, supportsPush: false, ios: true })).toBe("add-to-home-screen")
+    expect(initialAlertsState({ ...desktop, supportsPush: false, ios: true, iosBrowser: "safari" })).toBe(
+      "add-to-home-screen",
+    )
+    expect(initialAlertsState({ ...desktop, supportsPush: false, ios: true, iosBrowser: "chrome" })).toBe(
+      "add-to-home-screen",
+    )
+  })
+
+  it("sends iPhone in-app browsers to Safari first", () => {
+    expect(initialAlertsState({ ...desktop, supportsPush: false, ios: true, iosBrowser: "in-app" })).toBe(
+      "open-in-safari",
+    )
   })
 
   it("hides the card on an iPhone home screen app without push", () => {
@@ -62,5 +80,20 @@ describe("withTimeout", () => {
     vi.advanceTimersByTime(15_000)
     await expect(result).rejects.toThrow("Timed out after 15000 ms")
     vi.useRealTimers()
+  })
+})
+
+describe("iosBrowser", () => {
+  const ios = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+  it.each([
+    ["safari", `${ios} Version/18.0 Mobile/15E148 Safari/604.1`],
+    ["chrome", `${ios} CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1`],
+    ["other", `${ios} FxiOS/133.0 Mobile/15E148 Safari/605.1.15`],
+    ["other", `${ios} EdgiOS/131.0.2903.68 Version/18.0 Mobile/15E148 Safari/604.1`],
+    ["in-app", `${ios} Mobile/15E148 [FBAN/FBIOS;FBAV/490.0.0.40.104;FBBV/700000000;FBDV/iPhone15,2]`],
+    ["in-app", `${ios} Mobile/15E148 Instagram 350.0.0.25.84 (iPhone15,2; iOS 18_0; en_CA)`],
+    ["in-app", `${ios} Mobile/15E148`],
+  ])("detects %s", (expected, userAgent) => {
+    expect(iosBrowser(userAgent)).toBe(expected)
   })
 })
