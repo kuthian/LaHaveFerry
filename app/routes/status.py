@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from app import admin
+from app import admin, visits
 from app.ferry import ON_CALL_PHONE, TERMINALS, is_on_call, next_departures
+from app.ratelimit import visitor_key
 from app.schemas import NoticeResponse, OfficialResponse, notice_response, official_response
 
 router = APIRouter()
+log = logging.getLogger(__name__)
 
 
 class TerminalResponse(BaseModel):
@@ -32,9 +35,22 @@ class StatusResponse(BaseModel):
     official: OfficialResponse | None
 
 
+def _count_visit(request: Request, now: datetime) -> None:
+    host = request.client.host if request.client else None
+    # The server's own health checks after a deploy come from here.
+    if host in (None, "127.0.0.1", "::1"):
+        return
+    try:
+        visits.record(visitor_key(host), request.headers.get("user-agent", ""), now)
+    except Exception:
+        # Counting must never stop the page from getting the status.
+        log.exception("Could not count a visit")
+
+
 @router.get("/api/status", response_model=StatusResponse)
-def read_status() -> StatusResponse:
+def read_status(request: Request) -> StatusResponse:
     now = datetime.now(UTC)
+    _count_visit(request, now)
     return StatusResponse(
         now=now.isoformat(),
         on_call=is_on_call(now),

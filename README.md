@@ -26,7 +26,7 @@ The LaHave ferry is a cable ferry across the LaHave River in Lunenburg County, N
 
 The backend is a small FastAPI app and the page is built with React. Every five minutes, the backend checks the LaHave ferry's entry on 511 Nova Scotia and saves what it finds. When the status changes, it sends a push notification to everyone who turned on alerts. The page asks the backend for the latest status every minute and works out the next departures from the timetable.
 
-There's no database and no user accounts. The app keeps its state in a few JSON files: the last status, any notice, and the browsers that asked for alerts.
+There's no database and no user accounts. The app keeps its state in a few JSON files: the last status, any notice, the browsers that asked for alerts, and a count of visitors per day. The count doesn't store IP addresses: each visitor is recognized only within one day, with a key that's replaced every day.
 
 ## Project layout
 
