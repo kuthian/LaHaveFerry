@@ -5,6 +5,7 @@ import { ApiError, api } from "./api.ts"
 import CheckPanel from "./CheckPanel.tsx"
 import Login from "./Login.tsx"
 import NoticeEditor from "./NoticeEditor.tsx"
+import VisitorsPanel from "./VisitorsPanel.tsx"
 
 // After a 401, keep knowing whether a password is set, but show the sign-in form.
 const markSignedOut = (s: Session | null) => (s ? { ...s, signed_in: false } : s)
@@ -97,6 +98,7 @@ export default function AdminPage() {
               onSave={(body) => run(() => api("/notice", { method: "PUT", body: JSON.stringify(body) }))}
               onClear={() => run(() => api("/notice", { method: "DELETE" }))}
             />
+            <VisitorsPanel visitors={data.visitors} />
             <CheckPanel data={data} onRefresh={load} />
           </>
         )}

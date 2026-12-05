@@ -42,11 +42,21 @@ export type Check = {
   source_url: string
 }
 
+export type DayVisitors = { date: string; visitors: number }
+
+export type Visitors = {
+  today: number
+  last_7_days: number
+  last_30_days: number
+  daily: DayVisitors[]
+}
+
 export type AdminData = {
   notice: Notice | null
   official: Official | null
   check: Check
   subscribers: number
+  visitors: Visitors
 }
 
 export type Session = { signed_in: boolean; password_set: boolean }

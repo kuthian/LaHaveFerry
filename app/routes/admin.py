@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from app import admin, official, push
+from app import admin, official, push, visits
 from app.ratelimit import Cooldown, visitor_key
 from app.schemas import NoticeResponse, OfficialResponse, notice_response, official_response
 
@@ -38,11 +38,26 @@ class CheckResponse(BaseModel):
     source_url: str
 
 
+class DayVisitors(BaseModel):
+    date: str
+    visitors: int
+
+
+class VisitorsResponse(BaseModel):
+    """Distinct visitors per day. Week and month totals are sums of the days."""
+
+    today: int
+    last_7_days: int
+    last_30_days: int
+    daily: list[DayVisitors]
+
+
 class AdminResponse(BaseModel):
     notice: NoticeResponse | None
     official: OfficialResponse | None
     check: CheckResponse
     subscribers: int
+    visitors: VisitorsResponse
 
 
 class NoticeRequest(BaseModel):
@@ -68,6 +83,7 @@ def _admin_view() -> AdminResponse:
             source_url=official.SOURCE_PAGE,
         ),
         subscribers=len(push.subscriptions()),
+        visitors=VisitorsResponse(**visits.summary(datetime.now(UTC))),
     )
 
 
