@@ -30,6 +30,10 @@ SOURCE_PAGE = "https://511.novascotia.ca/list/pois/ferryterminals"
 FERRY_NAME = "LaHave"
 USER_AGENT = "lahaveferry.ca (+https://lahaveferry.ca)"
 POLL_INTERVAL = timedelta(minutes=5)
+# While 511 refuses the app (403 Forbidden or 429 Too Many Requests), ask much
+# less often, so a blocked app does not keep sending requests 511 has turned down.
+REFUSED_INTERVAL = timedelta(hours=1)
+REFUSED_CODES = {403, 429}
 # A status not confirmed for this long is not shown as current.
 STALE_AFTER = timedelta(minutes=30)
 OFFICIAL_FILE = "official.json"
@@ -122,13 +126,20 @@ def record_success(result: dict[str, Any], now: datetime) -> None:
     with LOCK:
         write_json(
             OFFICIAL_FILE,
-            {**load(), **result, "last_attempt_at": now.isoformat(), "last_success_at": now.isoformat(), "error": None},
+            {
+                **load(),
+                **result,
+                "last_attempt_at": now.isoformat(),
+                "last_success_at": now.isoformat(),
+                "error": None,
+                "refused": False,
+            },
         )
 
 
-def record_failure(error: str, now: datetime) -> None:
+def record_failure(error: str, now: datetime, refused: bool = False) -> None:
     with LOCK:
-        write_json(OFFICIAL_FILE, {**load(), "last_attempt_at": now.isoformat(), "error": error})
+        write_json(OFFICIAL_FILE, {**load(), "last_attempt_at": now.isoformat(), "error": error, "refused": refused})
 
 
 async def check_once(client: httpx.AsyncClient, now: datetime | None = None) -> None:
@@ -140,7 +151,8 @@ async def check_once(client: httpx.AsyncClient, now: datetime | None = None) -> 
         result = parse_tooltip(response.text)
     except (httpx.HTTPError, SourceChanged) as error:
         log.warning("Could not read the ferry status from 511: %s", error)
-        record_failure(f"{type(error).__name__}: {error}", moment)
+        refused = isinstance(error, httpx.HTTPStatusError) and error.response.status_code in REFUSED_CODES
+        record_failure(f"{type(error).__name__}: {error}", moment, refused)
         return
     before = load().get("status")
     record_success(result, moment)
@@ -153,15 +165,18 @@ async def check_once(client: httpx.AsyncClient, now: datetime | None = None) -> 
 
 
 def _seconds_until_due(now: datetime) -> float:
-    last = load().get("last_attempt_at")
+    saved = load()
+    last = saved.get("last_attempt_at")
     if not last:
         return 0
-    due = datetime.fromisoformat(last) + POLL_INTERVAL
+    interval = REFUSED_INTERVAL if saved.get("refused") else POLL_INTERVAL
+    due = datetime.fromisoformat(last) + interval
     return max((due - now).total_seconds(), 0)
 
 
 async def poll_forever() -> None:
-    """Checks 511 every POLL_INTERVAL. A restart waits for the next due check
+    """Checks 511 every POLL_INTERVAL, or every REFUSED_INTERVAL while 511 refuses
+    the app. A restart waits for the next due check
     instead of asking again straight away, so deploys and reloads do not add requests."""
     async with httpx.AsyncClient(follow_redirects=True) as client:
         while True:

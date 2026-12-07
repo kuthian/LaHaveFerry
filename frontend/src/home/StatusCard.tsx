@@ -22,7 +22,7 @@ export default function StatusCard({ data, now }: { data: FerryStatus; now: Date
         <p className="text-sm font-medium text-slate-600">Ferry status</p>
         <p className="text-3xl font-bold">Status unavailable</p>
         <p className="mt-1 text-sm text-slate-700">
-          We can't reach 511 Nova Scotia right now. Call {data.on_call_phone} to check.
+          Live status from 511 Nova Scotia is unavailable right now. Call {data.on_call_phone} to check.
         </p>
         {official && (
           <p className="mt-1 text-sm text-slate-700">
