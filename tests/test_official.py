@@ -74,6 +74,25 @@ def test_restarts_wait_for_the_next_due_check() -> None:
     assert official._seconds_until_due(NOW + timedelta(minutes=6)) == 0
 
 
+@pytest.mark.parametrize("code", [403, 429])
+def test_checks_less_often_while_511_refuses_the_app(code: int) -> None:
+    check_with(serves(TOOLTIP), now=NOW)
+    check_with(serves("Forbidden", status=code), now=NOW + timedelta(minutes=5))
+    assert official.load()["refused"] is True
+    assert official._seconds_until_due(NOW + timedelta(minutes=10)) == 55 * 60
+    assert official._seconds_until_due(NOW + timedelta(minutes=65)) == 0
+    # The first good read goes back to the normal interval.
+    check_with(serves(TOOLTIP), now=NOW + timedelta(minutes=65))
+    assert official.load()["refused"] is False
+    assert official._seconds_until_due(NOW + timedelta(minutes=67)) == 180
+
+
+def test_other_failures_keep_the_normal_interval() -> None:
+    check_with(serves("down for maintenance", status=503), now=NOW)
+    assert official.load()["refused"] is False
+    assert official._seconds_until_due(NOW + timedelta(minutes=2)) == 180
+
+
 def test_check_identifies_itself() -> None:
     seen = {}
 
