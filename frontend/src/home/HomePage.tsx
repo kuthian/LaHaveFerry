@@ -7,6 +7,7 @@ import Alerts from "./Alerts.tsx"
 import DepartureCard from "./DepartureCard.tsx"
 import Directions from "./Directions.tsx"
 import Footer from "./Footer.tsx"
+import HomeSkeleton from "./HomeSkeleton.tsx"
 import NoticeBanner from "./NoticeBanner.tsx"
 import Schedule from "./Schedule.tsx"
 import StatusCard from "./StatusCard.tsx"
@@ -65,7 +66,7 @@ export default function HomePage() {
         )}
 
         {!data ? (
-          !error && <p className="text-slate-600">Loading…</p>
+          !error && <HomeSkeleton />
         ) : (
           <>
             {data.notice && !data.notice.closed && <NoticeBanner notice={data.notice} now={now} />}
