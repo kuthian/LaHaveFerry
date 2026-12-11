@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 
 import type { AdminData, Session } from "../types.ts"
+import AdminSkeleton from "./AdminSkeleton.tsx"
 import { ApiError, api } from "./api.ts"
 import CheckPanel from "./CheckPanel.tsx"
 import Login from "./Login.tsx"
@@ -73,7 +74,7 @@ export default function AdminPage() {
         )}
 
         {!session ? (
-          !error && <p className="text-slate-600">Loading…</p>
+          !error && <AdminSkeleton />
         ) : !session.password_set ? (
           <p className="rounded-2xl bg-white p-4 shadow-sm">
             No admin password is set. On the server, in the app folder, run{" "}
@@ -90,7 +91,7 @@ export default function AdminPage() {
             onError={setError}
           />
         ) : !data ? (
-          <p className="text-slate-600">Loading…</p>
+          !error && <AdminSkeleton />
         ) : (
           <>
             <NoticeEditor
